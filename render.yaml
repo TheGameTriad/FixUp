@@ -11,3 +11,20 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: AI_API_URL
+        sync: false
+
+  - type: web
+    name: fixup-ai
+    runtime: docker
+    dockerfilePath: ./ai/Dockerfile
+    dockerContext: ./ai
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: RAG_GEMINI_API_KEY
+        sync: false
+      - key: WHISPER_LANGUAGE
+        value: ur
