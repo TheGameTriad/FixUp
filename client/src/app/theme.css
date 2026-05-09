@@ -1,0 +1,106 @@
+/* ─── Design Tokens ──────────────────────────────
+   Single source of truth for all theme values.
+   Import this file in globals.css.
+   Never hardcode these values in component files.
+   ──────────────────────────────────────────────── */
+
+/* ─── Light Mode ─────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --radius: 0.75rem;
+
+  /* Brand */
+  --primary: #FF6B1A;
+  --primary-foreground: #ffffff;
+  --ring: #FF6B1A;
+
+  /* Surfaces */
+  --background: #F8F8FA;
+  --foreground: #0F0F14;
+  --card: #FFFFFF;
+  --card-foreground: #0F0F14;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F0F14;
+
+  /* Semantic */
+  --secondary: #F2F2F5;
+  --secondary-foreground: #0F0F14;
+  --muted: #F2F2F5;
+  --muted-foreground: #6B7280;
+  --accent: rgba(255, 107, 26, 0.08);
+  --accent-foreground: #FF6B1A;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #E5E5EA;
+  --input: #E5E5EA;
+
+  /* Elevation / Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.07), 0 4px 16px rgba(0, 0, 0, 0.05);
+  --shadow-glow: 0 0 20px rgba(255, 107, 26, 0.4), 0 0 60px rgba(255, 107, 26, 0.12);
+  --shadow-glow-sm: 0 0 10px rgba(255, 107, 26, 0.28);
+
+  /* Charts */
+  --chart-1: #FF6B1A;
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #0F0F14;
+  --sidebar-primary: #FF6B1A;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 107, 26, 0.08);
+  --sidebar-accent-foreground: #FF6B1A;
+  --sidebar-border: #E5E5EA;
+  --sidebar-ring: #FF6B1A;
+}
+
+/* ─── Dark Mode ──────────────────────────────── */
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces — layered depth, not flat black */
+  --background: #08090F;
+  --foreground: #FFFFFF;
+  --card: #11131A;
+  --card-foreground: #FFFFFF;
+  --popover: #11131A;
+  --popover-foreground: #FFFFFF;
+
+  /* Semantic */
+  --secondary: #1A1D26;
+  --secondary-foreground: #FFFFFF;
+  --muted: #1A1D26;
+  /* Blue-tinted gray: cooler and more premium than neutral #B0B3B8 */
+  --muted-foreground: #9DA3AE;
+  --accent: rgba(255, 107, 26, 0.10);
+  --accent-foreground: #FF6B1A;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.06);
+
+  /* Elevation — deeper shadows suit dark surfaces */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 0 24px rgba(255, 107, 26, 0.5), 0 0 80px rgba(255, 107, 26, 0.15);
+  --shadow-glow-sm: 0 0 12px rgba(255, 107, 26, 0.35);
+
+  /* Charts — richer for dark backgrounds */
+  --chart-1: #FF6B1A;
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+
+  /* Sidebar */
+  --sidebar: #11131A;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #FF6B1A;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 107, 26, 0.10);
+  --sidebar-accent-foreground: #FF6B1A;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #FF6B1A;
+}

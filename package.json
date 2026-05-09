@@ -1,0 +1,19 @@
+{
+  "name": "backend-frontend",
+  "version": "0.1.0",
+  "description": "This collection package integrates the server and client for deployment.",
+  "main": "server/app.js",
+  "scripts": {
+    "postinstall": "npm install --prefix server && npm install --prefix client && npm install --only=dev --prefix client && npm run build --prefix client"
+  },
+  "engines": {
+    "npm": "6.x",
+    "node": "20.x"
+  },
+  "dependencies": {
+    "async": "^3.2.4",
+    "chart.js": "^3.9.1",
+    "mongoose-autopopulate": "^0.16.1",
+    "vue-chartjs": "^4.1.2"
+  }
+}

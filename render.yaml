@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fixup
+    runtime: node
+    buildCommand: npm install && npm run build --prefix client
+    startCommand: node server/app.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
