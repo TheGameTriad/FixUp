@@ -17,7 +17,6 @@ services:
   - type: web
     name: fixup-ai
     runtime: docker
-    dockerfilePath: ./ai/Dockerfile
     dockerContext: ./ai
     envVars:
       - key: GEMINI_API_KEY
