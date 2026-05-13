@@ -303,33 +303,38 @@ def process_with_gemini(user_text: str) -> Optional[dict]:
 
 def _gemini_summary_sync(text: str, category: str) -> tuple[str, bool]:
     """
-    Lightweight Gemini call — summary only, no classification.
+    Lightweight LLM call — summary only, no classification.
     Returns (urdu_summary, used_fallback).
     Blocking — use via run_in_executor.
     """
-    fallback = f"آپ کی {category} سروس کی درخواست موصول ہو گئی ہے۔"
+    safe_cat = category or "خدمت"
+    fallback = f"آپ کی {safe_cat} سروس کی درخواست موصول ہو گئی ہے۔"
     if not OPENROUTER_API_KEY:
         return fallback, True
 
     prompt = (
-        f"Write exactly 1 short Urdu sentence (max 10 words, Nastaliq script) "
-        f"summarizing this home service request.\n"
-        f"Category: {category}\n"
-        f"Request: {text}\n"
-        f"Example output: 'کچن کے پائپ میں لیک ہے'\n\n"
-        f"VOCABULARY — use modern Pakistani loanwords only:\n"
-        f"  لیک not ٹپکنا/رسنا | پائپ not نلی | سوئچ not بجلی کا بٹن\n"
-        f"  وائرنگ not تاریں | اے سی not مکیف | فین/پنکھا for fan\n"
-        f"Everyday spoken Pakistani Urdu. Return ONLY the Urdu sentence."
+        f"Task: Write ONE short Urdu sentence (Nastaliq script, max 12 words) "
+        f"describing this home repair problem.\n"
+        f"Problem: {text}\n"
+        f"Category: {safe_cat}\n\n"
+        f"Rules:\n"
+        f"- Output ONLY the Urdu sentence. No English. No quotes. No explanation.\n"
+        f"- Describe the SPECIFIC problem, not a generic message.\n"
+        f"- Use modern Pakistani loanwords: پائپ نہ نلی, لیک نہ ٹپکنا, اے سی نہ مکیف\n"
+        f"- Example for 'toilet flush nahin chal raha': ٹائلیٹ کا فلش کام نہیں کر رہا"
     )
     response_text = send_chat_completion(
         api_key=OPENROUTER_API_KEY,
         model=OPENROUTER_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.2,
+        messages=[
+            {"role": "system", "content": "You are a Pakistani Urdu translator. Output ONLY a single Urdu sentence in Nastaliq script. Never output English, never output explanations."},
+            {"role": "user",   "content": prompt},
+        ],
+        temperature=0.1,
         max_tokens=80,
     )
-    summary = response_text.strip()
+    # Strip common DeepSeek artifacts: markdown bold, surrounding quotes
+    summary = response_text.strip().strip('"\"').replace("**", "").strip()
     if not summary:
         return fallback, True
     return summary, False
@@ -345,7 +350,8 @@ async def _get_urdu_summary(text: str, category: str) -> tuple[str, bool]:
     The analytics DB tracks fallback_rate; if >5% you'll see fallback_warning=true
     in /admin/stats — that's the signal to investigate Gemini connectivity.
     """
-    fallback_text = f"آپ کی {category} سروس کی درخواست موصول ہو گئی ہے۔ ہم جلد ایک ماہر بھیجیں گے۔"
+    safe_cat = category or "خدمت"
+    fallback_text = f"آپ کی {safe_cat} سروس کی درخواست موصول ہو گئی ہے۔ ہم جلد ایک ماہر بھیجیں گے۔"
     try:
         loop = asyncio.get_event_loop()
         summary, used_fallback = await loop.run_in_executor(
@@ -494,8 +500,9 @@ async def _run_routing(cleaned_text: str) -> dict:
         gemini_conf = job_data.get("confidence")
         urdu_summary_soft = job_data.get("urdu_summary") or ""
         if not urdu_summary_soft:
-            urdu_summary_soft = f"آپ کی {job_data['category']} سروس کی درخواست موصول ہو گئی ہے۔"
-            print(f"WARNING urdu_summary empty from OpenRouter (stage3) for '{job_data['category']}' — using fallback.")
+            _cat3 = job_data.get("category") or "خدمت"
+            urdu_summary_soft = f"آپ کی {_cat3} سروس کی درخواست موصول ہو گئی ہے۔"
+            print(f"WARNING urdu_summary empty from OpenRouter (stage3) for '{_cat3}' — using fallback.")
         return {
             "final_category":      job_data["category"],
             "final_confidence":    gemini_conf or 0.0,
@@ -582,8 +589,9 @@ async def _run_routing(cleaned_text: str) -> dict:
     _raw_summary = job_data.get("urdu_summary") or ""
     _fallback_used = not bool(_raw_summary)
     if _fallback_used:
-        _raw_summary = f"آپ کی {job_data['category']} سروس کی درخواست موصول ہو گئی ہے۔"
-        print(f"WARNING urdu_summary was None from OpenRouter for category '{job_data['category']}' — using fallback.")
+        _cat6 = job_data.get("category") or "خدمت"
+        _raw_summary = f"آپ کی {_cat6} سروس کی درخواست موصول ہو گئی ہے۔"
+        print(f"WARNING urdu_summary was None from OpenRouter for category '{_cat6}' — using fallback.")
     return {
         "final_category":      job_data["category"],
         "final_confidence":    gemini_conf or local_confidence,
