@@ -157,9 +157,9 @@ class ReviewResolvePayload(BaseModel):
 
 @app.get("/")
 def read_root():
-    if os.getenv("GEMINI_API_KEY"):
+    if os.getenv("OPENROUTER_API_KEY"):
         return {"status": "ok", "service": "FixUp Audio Pipeline", "message": "Ready."}
-    raise HTTPException(status_code=500, detail="GEMINI_API_KEY is NOT loaded.")
+    raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY is NOT loaded.")
 
 
 @app.get("/ready")

@@ -9,12 +9,12 @@ from datetime import datetime, timezone
 from typing import AsyncIterator, Literal, Optional
 
 from dotenv import load_dotenv
-from google import genai
 import edge_tts
 from faster_whisper import WhisperModel
 from pydantic import BaseModel, Field
 
 from analytics import log_prediction as _log_prediction_sync, add_to_review_queue
+from openrouter_client import OPENROUTER_MODEL, send_chat_completion
 
 
 def _log_sync_get_id(data: dict) -> int | None:
@@ -97,11 +97,19 @@ def _cached_gemini_classify(text: str) -> Optional[dict]:
     _GEMINI_CACHE[key] = result
     return result
 
+
+def _normalize_llm_json(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 load_dotenv()
-GEMINI_API_KEY   = os.getenv("GEMINI_API_KEY")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 TTS_VOICE        = "ur-PK-AsadNeural"
 
 # Suggestion #9 — Whisper language hint.
@@ -115,12 +123,6 @@ WHISPER_LANGUAGE: str = os.getenv("WHISPER_LANGUAGE", "ur")
 _FALLBACK_WARNING_THRESHOLD = 0.05
 
 try:
-    GEMINI_CLIENT = genai.Client(api_key=GEMINI_API_KEY)
-except Exception as e:
-    print(f"WARNING Gemini Client Error: {e}")
-    GEMINI_CLIENT = None
-
-try:
     print("Loading Whisper model (small)...")
     WHISPER_MODEL = WhisperModel("small", device="cpu", compute_type="int8")
     print(f"Whisper model loaded. Language hint: '{WHISPER_LANGUAGE or 'auto'}'")
@@ -131,7 +133,7 @@ except Exception as e:
 
 def is_ready() -> bool:
     """Returns True only when all models are loaded and usable."""
-    return WHISPER_MODEL is not None and GEMINI_CLIENT is not None
+    return WHISPER_MODEL is not None and bool(OPENROUTER_API_KEY)
 
 
 # ---------------------------------------------------------------------------
@@ -275,18 +277,19 @@ async def transcribe_audio_file(file_path: str) -> TranscriptionResult:
 
 def _gemini_classify_sync(user_text: str) -> Optional[dict]:
     """Full Gemini classify+summarize call. Blocking — use via run_in_executor."""
-    if not GEMINI_CLIENT or not user_text:
+    if not OPENROUTER_API_KEY or not user_text:
         return None
-    response = GEMINI_CLIENT.models.generate_content(
-        model="gemini-2.5-flash-lite",
-        contents=user_text,
-        config={
-            "response_mime_type":   "application/json",
-            "response_json_schema": JobResponse.model_json_schema(),
-            "system_instruction":   _GEMINI_SYSTEM_PROMPT,
-        },
+    response_text = send_chat_completion(
+        api_key=OPENROUTER_API_KEY,
+        model=OPENROUTER_MODEL,
+        messages=[
+            {"role": "system", "content": _GEMINI_SYSTEM_PROMPT},
+            {"role": "user", "content": user_text},
+        ],
+        temperature=0.1,
+        max_tokens=300,
     )
-    return JobResponse.model_validate_json(response.text).model_dump()
+    return JobResponse.model_validate_json(_normalize_llm_json(response_text)).model_dump()
 
 
 def process_with_gemini(user_text: str) -> Optional[dict]:
@@ -294,7 +297,7 @@ def process_with_gemini(user_text: str) -> Optional[dict]:
     try:
         return _gemini_classify_sync(user_text)
     except Exception as e:
-        print(f"ERROR Gemini Error: {e}")
+        print(f"ERROR OpenRouter classify error: {e}")
         return None
 
 
@@ -305,7 +308,7 @@ def _gemini_summary_sync(text: str, category: str) -> tuple[str, bool]:
     Blocking — use via run_in_executor.
     """
     fallback = f"آپ کی {category} سروس کی درخواست موصول ہو گئی ہے۔"
-    if not GEMINI_CLIENT:
+    if not OPENROUTER_API_KEY:
         return fallback, True
 
     prompt = (
@@ -319,11 +322,14 @@ def _gemini_summary_sync(text: str, category: str) -> tuple[str, bool]:
         f"  وائرنگ not تاریں | اے سی not مکیف | فین/پنکھا for fan\n"
         f"Everyday spoken Pakistani Urdu. Return ONLY the Urdu sentence."
     )
-    response = GEMINI_CLIENT.models.generate_content(
-        model="gemini-2.5-flash-lite",
-        contents=prompt,
+    response_text = send_chat_completion(
+        api_key=OPENROUTER_API_KEY,
+        model=OPENROUTER_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.2,
+        max_tokens=80,
     )
-    summary = response.text.strip()
+    summary = response_text.strip()
     if not summary:
         return fallback, True
     return summary, False
@@ -361,9 +367,12 @@ async def _get_urdu_summary(text: str, category: str) -> tuple[str, bool]:
 
 async def generate_audio_base64(text: str) -> Optional[str]:
     """Generates audio, converts to Base64, cleans up file."""
+    if not text or not text.strip():
+        print("ERROR EdgeTTS: received empty text, skipping TTS generation.")
+        return None
     temp_filename = f"temp_{uuid.uuid4().hex}.mp3"
     try:
-        communicate = edge_tts.Communicate(text, TTS_VOICE)
+        communicate = edge_tts.Communicate(text.strip(), TTS_VOICE)
         await communicate.save(temp_filename)
         with open(temp_filename, "rb") as f:
             audio_b64 = base64.b64encode(f.read()).decode("utf-8")
@@ -378,8 +387,11 @@ async def generate_audio_base64(text: str) -> Optional[str]:
 
 async def generate_audio_stream(text: str) -> AsyncIterator[bytes]:
     """Streams raw MP3 audio bytes from Edge TTS as they are generated."""
+    if not text or not text.strip():
+        print("ERROR EdgeTTS Stream: received empty text, skipping TTS stream.")
+        return
     try:
-        communicate = edge_tts.Communicate(text, TTS_VOICE)
+        communicate = edge_tts.Communicate(text.strip(), TTS_VOICE)
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
                 yield chunk["data"]
@@ -419,8 +431,12 @@ async def _run_routing(cleaned_text: str) -> dict:
     # ── Stage 2: Input quality gate ──────────────────────────────────────────
     is_quality_ok, quality_reason = check_input_quality(cleaned_text)
     if not is_quality_ok:
+        if quality_reason == "too_short":
+            msg = "Your request is too short. Please describe the problem in at least a few words (e.g. 'my kitchen pipe is leaking')."
+        else:
+            msg = "Your request doesn't contain enough detail. Please describe the specific issue you need help with."
         return {
-            "error_response":      {"status": "UNCLEAR", "message": f"Input too vague ({quality_reason})."},
+            "error_response":      {"status": "UNCLEAR", "message": msg},
             "local_category":      None,
             "local_confidence":    0.0,
             "language_type":       lang_type,
@@ -446,7 +462,7 @@ async def _run_routing(cleaned_text: str) -> dict:
 
         if not job_data:
             return {
-                "error_response":      {"status": "error", "message": "AI processing failed."},
+                "error_response":      {"status": "error", "message": "Our AI service is temporarily unavailable. Please try again in a moment."},
                 "local_category":      None,
                 "local_confidence":    0.0,
                 "language_type":       lang_type,
@@ -457,8 +473,13 @@ async def _run_routing(cleaned_text: str) -> dict:
             }
 
         if job_data["status"] != "VALID":
+            refusal = job_data.get("refusal_reason")
+            if job_data["status"] == "INVALID":
+                msg = refusal or "Your request doesn't appear to be a home repair or maintenance request. Please describe a specific problem like a leak, electrical fault, broken door, etc."
+            else:
+                msg = refusal or "Your request was unclear. Please describe the specific issue in more detail (e.g. 'My bathroom tap is not working' or 'AC is making loud noise')."
             return {
-                "error_response":      {"status": job_data["status"], "message": job_data.get("refusal_reason")},
+                "error_response":      {"status": job_data["status"], "message": msg},
                 "local_category":      None,
                 "local_confidence":    0.0,
                 "gemini_category":     job_data.get("category"),
@@ -472,6 +493,9 @@ async def _run_routing(cleaned_text: str) -> dict:
 
         gemini_conf = job_data.get("confidence")
         urdu_summary_soft = job_data.get("urdu_summary") or ""
+        if not urdu_summary_soft:
+            urdu_summary_soft = f"آپ کی {job_data['category']} سروس کی درخواست موصول ہو گئی ہے۔"
+            print(f"WARNING urdu_summary empty from OpenRouter (stage3) for '{job_data['category']}' — using fallback.")
         return {
             "final_category":      job_data["category"],
             "final_confidence":    gemini_conf or 0.0,
@@ -482,7 +506,7 @@ async def _run_routing(cleaned_text: str) -> dict:
             "local_confidence":    0.0,
             "gemini_category":     job_data["category"],
             "gemini_confidence":   gemini_conf,
-            "summary_fallback":    not bool(urdu_summary_soft),
+            "summary_fallback":    not bool(job_data.get("urdu_summary")),
             "language_type":       lang_type,
             "intent_type":         "gemini_resolved",
             "rejection_stage":     None,
@@ -555,17 +579,22 @@ async def _run_routing(cleaned_text: str) -> dict:
         }
 
     gemini_conf = job_data.get("confidence")
+    _raw_summary = job_data.get("urdu_summary") or ""
+    _fallback_used = not bool(_raw_summary)
+    if _fallback_used:
+        _raw_summary = f"آپ کی {job_data['category']} سروس کی درخواست موصول ہو گئی ہے۔"
+        print(f"WARNING urdu_summary was None from OpenRouter for category '{job_data['category']}' — using fallback.")
     return {
         "final_category":      job_data["category"],
         "final_confidence":    gemini_conf or local_confidence,
-        "urdu_summary":        job_data["urdu_summary"],
+        "urdu_summary":        _raw_summary,
         "used_llm":            True,
         "source":              "gemini",
         "local_category":      local_category,
         "local_confidence":    local_confidence,
         "gemini_category":     job_data["category"],
         "gemini_confidence":   gemini_conf,
-        "summary_fallback":    False,
+        "summary_fallback":    _fallback_used,
         "language_type":       lang_type,
         "intent_type":         intent_type,
         "rejection_stage":     None,

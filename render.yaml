@@ -19,11 +19,9 @@ services:
     runtime: docker
     dockerContext: ./ai
     envVars:
-      - key: GEMINI_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
       - key: PINECONE_API_KEY
-        sync: false
-      - key: RAG_GEMINI_API_KEY
         sync: false
       - key: WHISPER_LANGUAGE
         value: ur

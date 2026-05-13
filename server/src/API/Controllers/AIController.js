@@ -3,9 +3,20 @@ const axios = require("axios");
 const FormData = require("form-data");
 const multer = require("multer");
 const { verifyUserToken } = require("../middleware/auth");
+const AIPrediction = require("../../Infrastructure/models/AIPredictionSchema");
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
+
+/**
+ * Fire-and-forget: save a prediction to MongoDB so analytics survive restarts.
+ * Never throws — a DB failure must never break the dispatch response.
+ */
+function _savePrediction(data) {
+  AIPrediction.create(data).catch((err) =>
+    console.error("[AIController] MongoDB prediction save failed:", err.message)
+  );
+}
 
 const AI_BASE_URL = process.env.AI_API_URL || "http://localhost:8000";
 
@@ -20,7 +31,20 @@ router.post("/api/ai/dispatch-text", verifyUserToken, async (req, res) => {
       { text },
       { timeout: 60000 }
     );
-    return res.status(200).json(response.data);
+    const d = response.data;
+    if (d.status === "VALID") {
+      _savePrediction({
+        inputText:          text,
+        transcript:         d.transcript || text,
+        finalCategory:      d.category,
+        predictedCategory:  d.category,
+        confidenceScore:    d.confidence,
+        source:             d.source,
+        usedLLM:            !!d.usedLLM,
+        urduSummary:        d.urduSummary,
+      });
+    }
+    return res.status(200).json(d);
   } catch (error) {
     const status = error.response?.status || 500;
     const body = error.response?.data;
@@ -47,7 +71,20 @@ router.post("/api/ai/dispatch-audio", verifyUserToken, upload.single("file"), as
       maxBodyLength: Infinity,
       timeout: 120000,
     });
-    return res.status(200).json(response.data);
+    const d = response.data;
+    if (d.status === "VALID") {
+      _savePrediction({
+        inputText:          d.transcript,
+        transcript:         d.transcript,
+        finalCategory:      d.category,
+        predictedCategory:  d.category,
+        confidenceScore:    d.confidence,
+        source:             d.source,
+        usedLLM:            !!d.usedLLM,
+        urduSummary:        d.urduSummary,
+      });
+    }
+    return res.status(200).json(d);
   } catch (error) {
     const status = error.response?.status || 500;
     const body = error.response?.data;

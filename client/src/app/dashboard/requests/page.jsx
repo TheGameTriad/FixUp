@@ -476,8 +476,19 @@ export default function MyRequestsPage({ params }) {
       });
 
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.status === "INVALID" || data.status === "UNCLEAR") {
-        throw new Error(data.message || data.detail || "AI processing failed");
+
+      // Handle soft rejections (UNCLEAR / INVALID) gracefully — same as audio path
+      if (data.status === "INVALID" || data.status === "UNCLEAR") {
+        const rawMsg = data.message || data.detail || "";
+        let friendlyMessage = rawMsg ||
+          "We couldn't understand your request. Please describe a specific home repair issue (e.g. 'My bathroom tap is leaking').";
+        setError(friendlyMessage);
+        setShowManualFallback(true);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(data.detail || data.message || "AI processing failed");
       }
 
       setAiProfession(data.category || "");

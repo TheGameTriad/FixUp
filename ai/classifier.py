@@ -228,7 +228,8 @@ _REPAIR_KEYWORDS: dict[str, frozenset] = {
     "roman": frozenset({
         "kharab", "kharap", "masla", "problem", "leak", "toot", "band",
         "nahi", "fix", "repair", "jam", "broken", "damage", "gaya", "gayi",
-        "chalti", "chalta", "tapak",
+        "chalti", "chalta", "tapak", "awaaz", "awaz", "shor", "zyada",
+        "kharaab", "kaam", "nahi",
     }),
     "urdu": frozenset({
         "خراب", "مسئلہ", "لیک", "ٹوٹ", "بند", "نہیں", "ٹپک",

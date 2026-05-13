@@ -3,13 +3,13 @@ import os
 from typing import Optional
 
 from dotenv import load_dotenv
-from google import genai
 from pinecone import Pinecone
+from openrouter_client import OPENROUTER_MODEL, send_chat_completion
 
 load_dotenv()
 
 _PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
-_RAG_GEMINI_KEY   = os.getenv("RAG_GEMINI_API_KEY")
+_OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 _PINECONE_HOST    = "https://fixup-chatbot-cqq4mn1.svc.aped-4627-b74a.pinecone.io"
 _INDEX_NAME       = "fixup-chatbot"
 _EMBED_MODEL      = "multilingual-e5-large"
@@ -40,14 +40,6 @@ except Exception as e:
     print(f"WARNING RAG Pinecone init error: {e}")
     _pc    = None
     _index = None
-
-try:
-    _rag_gemini = genai.Client(api_key=_RAG_GEMINI_KEY)
-    print("RAG Gemini client initialized.")
-except Exception as e:
-    print(f"WARNING RAG Gemini init error: {e}")
-    _rag_gemini = None
-
 
 def _embed(text: str, input_type: str = "query") -> Optional[list[float]]:
     if not _pc:
@@ -82,19 +74,23 @@ def _build_context(matches: list) -> str:
 
 
 def _generate(query: str, context: str, role: str) -> str:
-    if not _rag_gemini:
+    if not _OPENROUTER_API_KEY:
         return "Support service is temporarily unavailable. Please try again later."
     system = _RAG_SYSTEM_PROMPT.replace("[ROLE]", role.capitalize())
     prompt = f"Context:\n{context}\n\nUser: {query}"
     try:
-        resp = _rag_gemini.models.generate_content(
-            model="gemini-2.5-flash-lite",
-            contents=prompt,
-            config={"system_instruction": system},
+        return send_chat_completion(
+            api_key=_OPENROUTER_API_KEY,
+            model=OPENROUTER_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.2,
+            max_tokens=250,
         )
-        return resp.text.strip()
     except Exception as e:
-        print(f"ERROR RAG Gemini generation error: {e}")
+        print(f"ERROR RAG OpenRouter generation error: {e}")
         return "Something went wrong. Please try again."
 
 

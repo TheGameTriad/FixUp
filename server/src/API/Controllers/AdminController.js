@@ -7,6 +7,7 @@ const Client = require("../../Infrastructure/models/ClientSchema");
 const HandyMan = require("../../Infrastructure/models/HandyManSchema");
 const Request = require("../../Infrastructure/models/RequestSchema");
 const Review = require("../../Infrastructure/models/ReviewSchema");
+const AIPrediction = require("../../Infrastructure/models/AIPredictionSchema");
 
 // Admin credentials (username: password)
 const ADMIN_CREDENTIALS = {
@@ -221,6 +222,81 @@ router.delete("/api/admin/reviews/:id", verifyAdmin, async function (req, res) {
   } catch (err) {
     console.error("Delete review error:", err);
     return res.status(500).json({ message: "Failed to delete review" });
+  }
+});
+
+// AI Analytics — persistent stats from MongoDB
+router.get("/api/admin/ai-stats", verifyAdmin, async function (req, res) {
+  try {
+    const total = await AIPrediction.countDocuments();
+    if (total === 0) {
+      return res.status(200).json({ total_requests: 0 });
+    }
+
+    const cutoff24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const [agg] = await AIPrediction.aggregate([
+      {
+        $group: {
+          _id: null,
+          total:          { $sum: 1 },
+          llmUsed:        { $sum: { $cond: ["$usedLLM", 1, 0] } },
+          fallbackCount:  { $sum: { $cond: ["$summaryFallback", 1, 0] } },
+          rejectedCount:  { $sum: { $cond: [{ $ifNull: ["$rejectionStage", false] }, 1, 0] } },
+          avgConf:        { $avg: "$confidenceScore" },
+          avgThreshold:   { $avg: "$adaptiveThreshold" },
+          last24h:        { $sum: { $cond: [{ $gte: ["$timestamp", cutoff24h] }, 1, 0] } },
+        },
+      },
+    ]);
+
+    const byCategory = await AIPrediction.aggregate([
+      { $match: { finalCategory: { $ne: null } } },
+      { $group: { _id: "$finalCategory", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
+
+    const bySource = await AIPrediction.aggregate([
+      { $match: { source: { $ne: null } } },
+      { $group: { _id: "$source", count: { $sum: 1 } } },
+    ]);
+
+    const byLanguage = await AIPrediction.aggregate([
+      { $match: { detectedLanguage: { $ne: null } } },
+      { $group: { _id: "$detectedLanguage", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
+
+    const byLanguageType = await AIPrediction.aggregate([
+      { $match: { languageType: { $ne: null } } },
+      { $group: { _id: "$languageType", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
+
+    const t = agg.total;
+    const fallbackRate = t > 0 ? Math.round((agg.fallbackCount / t) * 10000) / 10000 : 0;
+
+    return res.status(200).json({
+      total_requests:          t,
+      last_24h_requests:       agg.last24h,
+      llm_used_count:          agg.llmUsed,
+      local_handled_count:     t - agg.llmUsed,
+      llm_usage_rate:          t > 0 ? Math.round((agg.llmUsed / t) * 10000) / 10000 : 0,
+      avg_confidence:          Math.round((agg.avgConf || 0) * 10000) / 10000,
+      avg_adaptive_threshold:  Math.round((agg.avgThreshold || 0.62) * 10000) / 10000,
+      summary_fallback_count:  agg.fallbackCount,
+      summary_fallback_rate:   fallbackRate,
+      fallback_warning:        fallbackRate > 0.05,
+      rejected_count:          agg.rejectedCount,
+      rejection_rate:          t > 0 ? Math.round((agg.rejectedCount / t) * 10000) / 10000 : 0,
+      by_category:    Object.fromEntries(byCategory.map(r => [r._id, r.count])),
+      by_source:      Object.fromEntries(bySource.map(r => [r._id, r.count])),
+      by_language:    Object.fromEntries(byLanguage.map(r => [r._id, r.count])),
+      by_language_type: Object.fromEntries(byLanguageType.map(r => [r._id, r.count])),
+    });
+  } catch (err) {
+    console.error("AI stats error:", err);
+    return res.status(500).json({ message: "Failed to fetch AI stats" });
   }
 });
 

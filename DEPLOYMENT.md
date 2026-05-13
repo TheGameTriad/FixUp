@@ -4,7 +4,7 @@ This project is now local-first and no longer assumes Google Cloud Run.
 
 ## Services
 - `server`: Express + MongoDB Atlas + Socket.IO
-- `AI`: FastAPI + Whisper + Gemini + Edge TTS
+- `AI`: FastAPI + Whisper + OpenRouter + Edge TTS
 - `mobile/fixup_flutter`: Flutter Android client
 
 ## Required environment variables
@@ -16,7 +16,7 @@ This project is now local-first and no longer assumes Google Cloud Run.
 - `AI_API_URL=http://127.0.0.1:8000`
 
 ### `AI/.env`
-- `GEMINI_API_KEY=<gemini-key>`
+- `OPENROUTER_API_KEY=<openrouter-key>`
 - `WHISPER_LANGUAGE=ur`
 
 ### `mobile/fixup_flutter/.env`
@@ -54,7 +54,6 @@ If you later move to Railway, Render, or another platform:
 - point `AI_API_URL` in the server service at the deployed AI service
 - update the Flutter `.env` to the deployed API/socket base URL
 
-The only Google-related runtime keys left should be:
-- `GEMINI_API_KEY`
+The only Google-related runtime key left should be:
 - `GOOGLE_MAPS_API_KEY`
 
