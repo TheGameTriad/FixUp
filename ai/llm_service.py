@@ -100,9 +100,15 @@ def _cached_gemini_classify(text: str) -> Optional[dict]:
 
 def _normalize_llm_json(text: str) -> str:
     cleaned = text.strip()
+    # Strip markdown code fences
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
+        cleaned = cleaned.strip()
+    # Extract first JSON object if model added preamble/postamble text
+    match = re.search(r'\{[\s\S]*\}', cleaned)
+    if match:
+        cleaned = match.group(0)
     return cleaned.strip()
 
 # ---------------------------------------------------------------------------
@@ -276,7 +282,7 @@ async def transcribe_audio_file(file_path: str) -> TranscriptionResult:
 # ---------------------------------------------------------------------------
 
 def _gemini_classify_sync(user_text: str) -> Optional[dict]:
-    """Full Gemini classify+summarize call. Blocking — use via run_in_executor."""
+    """Full classify+summarize call via OpenRouter. Blocking — use via run_in_executor."""
     if not OPENROUTER_API_KEY or not user_text:
         return None
     response_text = send_chat_completion(
@@ -288,8 +294,29 @@ def _gemini_classify_sync(user_text: str) -> Optional[dict]:
         ],
         temperature=0.1,
         max_tokens=300,
+        response_format={"type": "json_object"},
     )
-    return JobResponse.model_validate_json(_normalize_llm_json(response_text)).model_dump()
+    normalized = _normalize_llm_json(response_text)
+    try:
+        return JobResponse.model_validate_json(normalized).model_dump()
+    except Exception as parse_err:
+        print(f"ERROR DeepSeek parse failed. raw='{response_text[:300]}' error={parse_err}")
+        # Try manual JSON parse as fallback
+        try:
+            raw = json.loads(normalized)
+            # Coerce category to a valid literal if possible
+            cat = raw.get("category", "")
+            valid_cats = ["Plumber", "Electrician", "Carpenter", "Painter", "AC Technician"]
+            if cat not in valid_cats:
+                # Try case-insensitive match
+                matched = next((c for c in valid_cats if c.lower() == cat.lower()), None)
+                raw["category"] = matched  # None if no match
+            status = raw.get("status", "")
+            if status not in ("VALID", "INVALID", "UNCLEAR"):
+                raw["status"] = "UNCLEAR"
+            return raw
+        except Exception:
+            return None
 
 
 def process_with_gemini(user_text: str) -> Optional[dict]:
@@ -297,7 +324,7 @@ def process_with_gemini(user_text: str) -> Optional[dict]:
     try:
         return _gemini_classify_sync(user_text)
     except Exception as e:
-        print(f"ERROR OpenRouter classify error: {e}")
+        print(f"ERROR OpenRouter classify error ({type(e).__name__}): {e}")
         return None
 
 

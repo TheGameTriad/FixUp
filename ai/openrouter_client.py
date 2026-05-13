@@ -17,6 +17,7 @@ def send_chat_completion(
     model: str = OPENROUTER_MODEL,
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
+    response_format: Optional[dict] = None,
     timeout: int = 60,
 ) -> str:
     if not api_key:
@@ -30,6 +31,8 @@ def send_chat_completion(
         payload["max_tokens"] = max_tokens
     if temperature is not None:
         payload["temperature"] = temperature
+    if response_format is not None:
+        payload["response_format"] = response_format
 
     headers = {
         "Authorization": f"Bearer {api_key}",
