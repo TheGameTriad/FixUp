@@ -525,11 +525,11 @@ async def _run_routing(cleaned_text: str) -> dict:
             }
 
         gemini_conf = job_data.get("confidence")
+        _cat3 = job_data.get("category") or "خدمت"
         urdu_summary_soft = job_data.get("urdu_summary") or ""
         if not urdu_summary_soft:
-            _cat3 = job_data.get("category") or "خدمت"
-            urdu_summary_soft = f"آپ کی {_cat3} سروس کی درخواست موصول ہو گئی ہے۔"
-            print(f"WARNING urdu_summary empty from OpenRouter (stage3) for '{_cat3}' — using fallback.")
+            print(f"INFO urdu_summary null from classify (stage3) for '{_cat3}' — calling dedicated summary API.")
+            urdu_summary_soft, _ = await _get_urdu_summary(cleaned_text, _cat3)
         return {
             "final_category":      job_data["category"],
             "final_confidence":    gemini_conf or 0.0,
@@ -613,12 +613,12 @@ async def _run_routing(cleaned_text: str) -> dict:
         }
 
     gemini_conf = job_data.get("confidence")
+    _cat6 = job_data.get("category") or "خدمت"
     _raw_summary = job_data.get("urdu_summary") or ""
     _fallback_used = not bool(_raw_summary)
     if _fallback_used:
-        _cat6 = job_data.get("category") or "خدمت"
-        _raw_summary = f"آپ کی {_cat6} سروس کی درخواست موصول ہو گئی ہے۔"
-        print(f"WARNING urdu_summary was None from OpenRouter for category '{_cat6}' — using fallback.")
+        print(f"INFO urdu_summary null from classify (stage6) for '{_cat6}' — calling dedicated summary API.")
+        _raw_summary, _fallback_used = await _get_urdu_summary(cleaned_text, _cat6)
     return {
         "final_category":      job_data["category"],
         "final_confidence":    gemini_conf or local_confidence,
