@@ -176,6 +176,14 @@ flutter run
 
 For an emulator or a phone on Wi-Fi, use the alternative URLs in `mobile/.env.example`.
 
+### Backend and AI with Docker
+
+Instead of steps 1 and 2, with `server/.env` and `ai/.env` in place:
+
+```bash
+docker compose up --build
+```
+
 ### Demo admin login
 
 FixUp is a showcase project, so it comes with one ready-made admin account:
@@ -199,7 +207,7 @@ Client and handyman accounts can be created from the sign-up screen.
 | `ai/.env` | `OPENROUTER_API_KEY` | Access to DeepSeek |
 | | `PINECONE_API_KEY` | Chatbot search |
 | | `WHISPER_LANGUAGE` | Speech language hint, `ur` by default; leave empty to auto-detect |
-| `client/.env.local` (create it) | `NEXT_PUBLIC_API_URL` | `http://localhost:3000/api` locally |
+| `client/.env` | `NEXT_PUBLIC_API_URL` | `http://localhost:3000/api` locally |
 | | `NEXT_PUBLIC_SOCKET_URL` | `http://localhost:3000` locally |
 | | `NEXT_PUBLIC_AI_API_URL` | `http://localhost:8000` locally |
 | | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Your own key for the map preview on the web (optional) |
@@ -214,4 +222,8 @@ To use your own chatbot index, update the Pinecone host in `ai/rag.py` and `ai/i
 
 - [Product and design principles](PRODUCT.md)
 - [Deployment notes](DEPLOYMENT.md)
-- [Backend troubleshooting](server/docs/TROUBLESHOOTING.md)
+- [Backend](server/README.md), [web app](client/README.md) and [mobile app](mobile/README.md)
+
+## Acknowledgements
+
+FixUp started from the [DIT341 web project template](https://github.com/dit341/group-00-web) from Chalmers.

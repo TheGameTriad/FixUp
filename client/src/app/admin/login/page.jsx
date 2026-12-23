@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
             <Shield className="text-white w-6 h-6" />
           </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Admin Panel</h1>
-          <p className="text-muted text-sm">
+          <p className="text-muted-foreground text-sm">
             Administrative access to FixUp
           </p>
         </div>
@@ -109,7 +109,7 @@ export default function AdminLoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
-                  className="h-11 px-4 border-border bg-surface placeholder:text-muted focus:ring-2 focus:ring-primary/20"
+                  className="h-11 px-4 border-border bg-surface placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="h-11 px-4 border-border bg-surface placeholder:text-muted focus:ring-2 focus:ring-primary/20"
+                  className="h-11 px-4 border-border bg-surface placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 

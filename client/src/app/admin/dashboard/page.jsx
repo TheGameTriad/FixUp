@@ -46,7 +46,7 @@ export default function AdminDashboardPage() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-foreground">Admin Panel</h1>
-                <p className="text-sm text-muted">FixUp Administration</p>
+                <p className="text-sm text-muted-foreground">FixUp Administration</p>
               </div>
             </div>
             <Button
@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-muted text-sm">
+                <p className="text-muted-foreground text-sm">
                   View, search, and manage all client accounts. View jobs posted by clients and delete accounts if needed.
                 </p>
               </CardContent>
@@ -95,7 +95,7 @@ export default function AdminDashboardPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-muted text-sm">
+                <p className="text-muted-foreground text-sm">
                   View, search, and manage all handyman accounts. View ratings, reviews, and delete accounts if needed.
                 </p>
               </CardContent>

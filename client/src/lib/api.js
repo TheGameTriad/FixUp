@@ -1,6 +1,9 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "/api";
 
+// The server mounts offers at /offers, next to /api rather than under it.
+const OFFERS_URL = `${API_BASE_URL.replace(/\/api\/?$/, "")}/offers`;
+
 import Cookies from "js-cookie";
 
 export const api = {
@@ -46,7 +49,7 @@ export const api = {
 
   async getClientDashboard(clientId) {
     const response = await fetch(`${API_BASE_URL}/clients/${clientId}`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch client data");
     return response.json();
@@ -54,7 +57,7 @@ export const api = {
 
   async getHandymanDashboard(handymanId) {
     const response = await fetch(`${API_BASE_URL}/handymen/${handymanId}`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch handyman data");
     return response.json();
@@ -64,7 +67,7 @@ export const api = {
     const handymanId = Cookies.get("id");
     const query = handymanId ? `?handymanId=${encodeURIComponent(handymanId)}` : "";
     const response = await fetch(`${API_BASE_URL}/requests/feed${query}`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch requests");
     return response.json();
@@ -78,11 +81,11 @@ export const api = {
     message,
     jobId
   ) {
-    const response = await fetch(`http://localhost:3000/offers`, {
+    const response = await fetch(OFFERS_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify({
         price,
@@ -98,8 +101,8 @@ export const api = {
   },
 
   async getJobOffers(jobId) {
-    const response = await fetch(`${API_BASE_URL}/offers/job/${jobId}`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+    const response = await fetch(`${OFFERS_URL}/job/${jobId}`, {
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch offers");
     return response.json();
@@ -113,12 +116,12 @@ export const api = {
 
       // Remove the colon, send the actual ID
       const response = await fetch(
-        `http://localhost:3000/api/requests/user-requests/${userId}`,
+        `${API_BASE_URL}/requests/user-requests/${userId}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${Cookies.get("token")}`,
+            Authorization: `Bearer ${Cookies.get("accessToken")}`,
           },
         }
       );
@@ -139,11 +142,11 @@ export const api = {
     }
   },
   async acceptOffer(offerId, jobId) {
-    const response = await fetch(`http://localhost:3000/offers/accept`, {
+    const response = await fetch(`${OFFERS_URL}/accept`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify({ offerId, jobId }),
     });
@@ -156,7 +159,7 @@ export const api = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify(data),
     });
@@ -172,7 +175,7 @@ export const api = {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify(data),
     });
@@ -188,7 +191,7 @@ export const api = {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify(body),
     });
@@ -201,7 +204,7 @@ export const api = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify({
         rating,
@@ -215,7 +218,7 @@ export const api = {
 
   async getHandymanReviews(handymanId) {
     const response = await fetch(`${API_BASE_URL}/handymen/${handymanId}/reviews`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch reviews");
     return response.json();
@@ -226,7 +229,7 @@ export const api = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
       body: JSON.stringify({
         rating,
@@ -240,7 +243,7 @@ export const api = {
 
   async getClientReviews(clientId) {
     const response = await fetch(`${API_BASE_URL}/clients/${clientId}/reviews`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch reviews");
     return response.json();
@@ -248,7 +251,7 @@ export const api = {
 
   async getHandymanRequests(handymanId) {
     const response = await fetch(`${API_BASE_URL}/handymen/${handymanId}/requests`, {
-      headers: { Authorization: `Bearer ${Cookies.get("token")}` },
+      headers: { Authorization: `Bearer ${Cookies.get("accessToken")}` },
     });
     if (!response.ok) throw new Error("Failed to fetch handyman requests");
     return response.json();
@@ -258,7 +261,7 @@ export const api = {
     const response = await fetch(`${API_BASE_URL}/requests/${requestId}`, {
       method: "DELETE",
       headers: {
-        Authorization: `Bearer ${Cookies.get("token")}`,
+        Authorization: `Bearer ${Cookies.get("accessToken")}`,
       },
     });
     if (!response.ok) throw new Error("Failed to delete request");

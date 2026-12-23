@@ -180,7 +180,7 @@ export default function AdminHandymenPage() {
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-foreground">Manage Handymen</h1>
-                  <p className="text-sm text-muted">View and manage all handyman accounts</p>
+                  <p className="text-sm text-muted-foreground">View and manage all handyman accounts</p>
                 </div>
               </div>
             </div>
@@ -197,7 +197,7 @@ export default function AdminHandymenPage() {
         {/* Search Bar */}
         <div className="mb-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               type="text"
               placeholder="Search handymen by name, email, profession, or area..."
@@ -218,13 +218,13 @@ export default function AdminHandymenPage() {
         {/* Handymen List */}
         {loading ? (
           <div className="text-center py-12">
-            <p className="text-muted">Loading handymen...</p>
+            <p className="text-muted-foreground">Loading handymen...</p>
           </div>
         ) : filteredHandymen.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
-              <Wrench className="w-12 h-12 text-muted mx-auto mb-4" />
-              <p className="text-muted">
+              <Wrench className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
                 {searchQuery ? "No handymen found matching your search." : "No handymen found."}
               </p>
             </CardContent>
@@ -243,20 +243,20 @@ export default function AdminHandymenPage() {
                         <CardTitle className="text-lg">
                           {handyman.firstName} {handyman.lastName}
                         </CardTitle>
-                        <p className="text-sm text-muted mt-1">{handyman.email}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{handyman.email}</p>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="flex items-center gap-2 text-sm">
-                      <Wrench className="w-4 h-4 text-muted" />
+                      <Wrench className="w-4 h-4 text-muted-foreground" />
                       <span className="font-medium">{handyman.profession || "N/A"}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <MapPin className="w-4 h-4" />
                       <span>{handyman.area || "N/A"}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Phone className="w-4 h-4" />
                       <span>{handyman.phoneNumber || "N/A"}</span>
                     </div>
@@ -310,46 +310,46 @@ export default function AdminHandymenPage() {
                 <h3 className="font-semibold mb-3">Personal Information</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-muted" />
+                    <Wrench className="w-4 h-4 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted">Name</p>
+                      <p className="text-sm text-muted-foreground">Name</p>
                       <p className="font-medium">
                         {selectedHandyman.firstName} {selectedHandyman.lastName}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-muted" />
+                    <Mail className="w-4 h-4 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted">Email</p>
+                      <p className="text-sm text-muted-foreground">Email</p>
                       <p className="font-medium">{selectedHandyman.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-muted" />
+                    <Phone className="w-4 h-4 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted">Phone</p>
+                      <p className="text-sm text-muted-foreground">Phone</p>
                       <p className="font-medium">{selectedHandyman.phoneNumber || "N/A"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-muted" />
+                    <Wrench className="w-4 h-4 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted">Profession</p>
+                      <p className="text-sm text-muted-foreground">Profession</p>
                       <p className="font-medium">{selectedHandyman.profession || "N/A"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-muted" />
+                    <MapPin className="w-4 h-4 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted">Service Area</p>
+                      <p className="text-sm text-muted-foreground">Service Area</p>
                       <p className="font-medium">{selectedHandyman.area || "N/A"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                     <div>
-                      <p className="text-sm text-muted">Average Rating</p>
+                      <p className="text-sm text-muted-foreground">Average Rating</p>
                       <p className="font-medium">
                         {calculateAverageRating(selectedHandyman.reviews) > 0
                           ? `${calculateAverageRating(selectedHandyman.reviews)} / 5.0`
@@ -386,7 +386,7 @@ export default function AdminHandymenPage() {
                             </div>
                             <div className="flex items-center gap-2">
                               {review.datetime && (
-                                <div className="flex items-center gap-1 text-sm text-muted">
+                                <div className="flex items-center gap-1 text-sm text-muted-foreground">
                                   <Calendar className="w-4 h-4" />
                                   <span>{new Date(review.datetime).toLocaleDateString()}</span>
                                 </div>
@@ -403,8 +403,8 @@ export default function AdminHandymenPage() {
                           </div>
                           {review.comment && (
                             <div className="flex items-start gap-2">
-                              <MessageSquare className="w-4 h-4 text-muted mt-0.5" />
-                              <p className="text-sm text-muted">{review.comment}</p>
+                              <MessageSquare className="w-4 h-4 text-muted-foreground mt-0.5" />
+                              <p className="text-sm text-muted-foreground">{review.comment}</p>
                             </div>
                           )}
                         </div>
@@ -412,7 +412,7 @@ export default function AdminHandymenPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted text-sm">No reviews yet.</p>
+                  <p className="text-muted-foreground text-sm">No reviews yet.</p>
                 )}
               </div>
             </div>

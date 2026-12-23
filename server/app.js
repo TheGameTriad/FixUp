@@ -60,7 +60,7 @@ app.use(cors());
 
 // Import routes
 app.get("/api", function (req, res) {
-  res.json({ message: "Welcome to your DIT342 backend ExpressJS project!" });
+  res.json({ message: "Welcome to the FixUp API" });
 });
 
 // GET /api/user-requests/:userId

@@ -545,7 +545,7 @@ export default function RequestsPage() {
 
                   {request.aiAudio && (
                     <div>
-                      <p className="text-sm font-semibold text-muted mb-2">
+                      <p className="text-sm font-semibold text-muted-foreground mb-2">
                         Audio Summary:
                       </p>
                       <audio
@@ -926,7 +926,7 @@ export default function RequestsPage() {
               <p className="text-sm font-medium mb-2">
                 {requestToDelete.aiCategory || "Job Request"}
               </p>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 {requestToDelete.aiSummary || requestToDelete.job}
               </p>
             </div>

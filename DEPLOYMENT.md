@@ -4,8 +4,8 @@ This project is now local-first and no longer assumes Google Cloud Run.
 
 ## Services
 - `server`: Express + MongoDB Atlas + Socket.IO
-- `AI`: FastAPI + Whisper + OpenRouter + Edge TTS
-- `mobile/fixup_flutter`: Flutter Android client
+- `ai`: FastAPI + Whisper + OpenRouter + Edge TTS
+- `mobile`: Flutter Android client
 
 ## Required environment variables
 
@@ -15,22 +15,22 @@ This project is now local-first and no longer assumes Google Cloud Run.
 - `JWT_SECRET=<strong-random-secret>`
 - `AI_API_URL=http://127.0.0.1:8000`
 
-### `AI/.env`
+### `ai/.env`
 - `OPENROUTER_API_KEY=<openrouter-key>`
 - `WHISPER_LANGUAGE=ur`
 
-### `mobile/fixup_flutter/.env`
+### `mobile/.env`
 - `API_BASE_URL=http://127.0.0.1:3000/api`
 - `SOCKET_BASE_URL=http://127.0.0.1:3000`
 - `AI_BASE_URL=http://127.0.0.1:8000`
-- `GOOGLE_MAPS_API_KEY=<maps-key>`
+- `MAPBOX_ACCESS_TOKEN=<mapbox-token>` (optional)
 
 ## Local development
 Direct process mode:
 ```bash
 cd "server" && npm run dev
-cd "AI" && uvicorn api:app --reload --host 127.0.0.1 --port 8000
-cd "mobile/fixup_flutter" && flutter run
+cd "ai" && uvicorn api:app --reload --host 127.0.0.1 --port 8000
+cd "mobile" && flutter run
 ```
 
 Docker mode:
@@ -49,11 +49,11 @@ Then run Flutter with the local `.env`.
 
 ## Portable hosting
 If you later move to Railway, Render, or another platform:
-- deploy `server` and `AI` as two separate services
+- deploy `server` and `ai` as two separate services
 - keep `MONGODB_URI` on Atlas
 - point `AI_API_URL` in the server service at the deployed AI service
 - update the Flutter `.env` to the deployed API/socket base URL
 
-The only Google-related runtime key left should be:
-- `GOOGLE_MAPS_API_KEY`
+The only Google key is optional, for the map preview on the web:
+- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
 
