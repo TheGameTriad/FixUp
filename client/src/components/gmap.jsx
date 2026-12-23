@@ -8,7 +8,7 @@ export function Gmap({ region = "Islamabad" }) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
-  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyBgrLGm_P-0j15_gkofF0Gunlq9QOGVDCg";
+  const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const embedUrl = `https://www.google.com/maps/embed/v1/place?key=${googleMapsApiKey}&q=${encodeURIComponent(region)},Pakistan`;
 
   const handleIframeLoad = () => {
@@ -19,6 +19,15 @@ export function Gmap({ region = "Islamabad" }) {
     setIsLoading(false);
     setHasError(true);
   };
+
+  // The map is optional: without a key, job posting works as usual.
+  if (!googleMapsApiKey) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Map preview is off. Set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to show it.
+      </p>
+    );
+  }
 
   return (
     <div className="w-full">

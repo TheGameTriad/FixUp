@@ -176,6 +176,18 @@ flutter run
 
 For an emulator or a phone on Wi-Fi, use the alternative URLs in `mobile/.env.example`.
 
+### Demo admin login
+
+FixUp is a showcase project, so it comes with one ready-made admin account:
+
+| Username | Password |
+|---|---|
+| `admin` | `admin` |
+
+On the web, sign in at `http://localhost:3001/admin/login`. On mobile, use the admin option on the login screen. Change this login in `server/src/API/Controllers/AdminController.js` before hosting the app publicly.
+
+Client and handyman accounts can be created from the sign-up screen.
+
 ## Environment variables
 
 | File | Variable | Purpose |
@@ -190,9 +202,9 @@ For an emulator or a phone on Wi-Fi, use the alternative URLs in `mobile/.env.ex
 | `client/.env.local` (create it) | `NEXT_PUBLIC_API_URL` | `http://localhost:3000/api` locally |
 | | `NEXT_PUBLIC_SOCKET_URL` | `http://localhost:3000` locally |
 | | `NEXT_PUBLIC_AI_API_URL` | `http://localhost:8000` locally |
-| | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Embedded map on the web |
+| | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Your own key for the map preview on the web (optional) |
 | `mobile/.env` | `API_BASE_URL`, `SOCKET_BASE_URL`, `AI_BASE_URL` | Backend and AI URLs |
-| | `MAPBOX_ACCESS_TOKEN` | Maps and address lookup on mobile |
+| | `MAPBOX_ACCESS_TOKEN` | Maps and address lookup on mobile (optional) |
 
 `.env` files are ignored by Git. Never commit real keys, including in `.env.example`. Any `NEXT_PUBLIC_` value is visible in the browser, and the mobile `.env` is bundled into the app, so restrict those map keys in their provider's console.
 

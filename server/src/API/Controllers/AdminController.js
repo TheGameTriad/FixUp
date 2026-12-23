@@ -9,11 +9,9 @@ const Request = require("../../Infrastructure/models/RequestSchema");
 const Review = require("../../Infrastructure/models/ReviewSchema");
 const AIPrediction = require("../../Infrastructure/models/AIPredictionSchema");
 
-// Admin credentials (username: password)
+// Demo admin login (username: password). Showcase only: change before deploying.
 const ADMIN_CREDENTIALS = {
-  'aqil': 'aqil',
-  'maham': 'maham',
-  'taiba': 'taiba'
+  'admin': 'admin'
 };
 
 // Admin login
