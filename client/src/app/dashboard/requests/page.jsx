@@ -558,7 +558,7 @@ export default function MyRequestsPage({ params }) {
             <h1 className="text-3xl font-bold text-foreground mb-2">
               My Requests
             </h1>
-            <p className="text-muted">
+            <p className="text-muted-foreground">
               Post jobs and manage offers from handymen
             </p>
           </div>
@@ -646,7 +646,7 @@ export default function MyRequestsPage({ params }) {
         {requests.length === 0 ? (
           <Card className="text-center py-12">
             <CardContent>
-              <p className="text-muted mb-4">No jobs posted yet</p>
+              <p className="text-muted-foreground mb-4">No jobs posted yet</p>
               <Button
                 onClick={() => {
                   setShowCreateModal(true);
@@ -698,11 +698,11 @@ export default function MyRequestsPage({ params }) {
                         )}
                       </div>
                     </div>
-                    <p className="text-sm text-muted mt-1 line-clamp-2">
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
                       {request.request.aiSummary || request.request.job}
                     </p>
                     {request.request.status !== "open" && request.request.handyman && (
-                      <div className="text-xs text-muted mt-2 space-y-1">
+                      <div className="text-xs text-muted-foreground mt-2 space-y-1">
                         <p>
                           Handyman: {request.request.handyman.firstName} {request.request.handyman.lastName}
                         </p>
@@ -938,7 +938,7 @@ export default function MyRequestsPage({ params }) {
           <form onSubmit={handleProcessAI} className="space-y-4 mt-4">
             <div>
               <Label htmlFor="aiAudio">Record Your Problem *</Label>
-              <p className="text-sm text-muted mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Click the microphone to record your problem description. Our AI will analyze and
                 categorize it from your audio.
               </p>
@@ -954,7 +954,7 @@ export default function MyRequestsPage({ params }) {
                       >
                         <Mic className="w-8 h-8" />
                       </Button>
-                      <p className="text-sm text-muted">Click to start recording</p>
+                      <p className="text-sm text-muted-foreground">Click to start recording</p>
                     </>
                   ) : (
                     <>
@@ -969,7 +969,7 @@ export default function MyRequestsPage({ params }) {
                       >
                         <Square className="w-8 h-8" />
                       </Button>
-                      <p className="text-sm text-muted mt-4">Click to stop recording</p>
+                      <p className="text-sm text-muted-foreground mt-4">Click to stop recording</p>
                     </>
                   )}
                 </div>
@@ -1046,14 +1046,14 @@ export default function MyRequestsPage({ params }) {
                   <p className="text-sm font-semibold text-foreground">
                     ✨ AI Analysis Results
                   </p>
-                  <p className="text-sm text-muted mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Identified Profession:</strong> {aiProfession}
                   </p>
                 </div>
 
                 {aiUrduSummary && (
                   <div>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted-foreground">
                       <strong>Urdu Summary:</strong>
                     </p>
                     <p className="text-sm mt-1">{aiUrduSummary}</p>
@@ -1062,7 +1062,7 @@ export default function MyRequestsPage({ params }) {
 
                 {aiAudioUrl && (
                   <div>
-                    <p className="text-sm font-semibold text-muted mb-2">
+                    <p className="text-sm font-semibold text-muted-foreground mb-2">
                       Audio Summary:
                     </p>
                     <audio controls className="w-full" src={aiAudioUrl} />
@@ -1159,8 +1159,8 @@ export default function MyRequestsPage({ params }) {
             </div>
           ) : offers.length === 0 ? (
             <div className="text-center py-8">
-              <Clock className="w-12 h-12 text-muted mx-auto mb-4" />
-              <p className="text-sm text-muted">
+              <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-sm text-muted-foreground">
                 No offers yet. Wait for handymen to respond.
               </p>
             </div>
@@ -1188,7 +1188,7 @@ export default function MyRequestsPage({ params }) {
                               </span>
                             )}
                             {offer.handymanId?.area && (
-                              <span className="text-xs text-muted">
+                              <span className="text-xs text-muted-foreground">
                                 📍 {offer.handymanId.area}
                               </span>
                             )}
@@ -1196,28 +1196,28 @@ export default function MyRequestsPage({ params }) {
                               <div className="flex items-center gap-1">
                                 <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                                 <span className="text-sm font-medium">{avgRating}</span>
-                                <span className="text-xs text-muted">({reviews.length})</span>
+                                <span className="text-xs text-muted-foreground">({reviews.length})</span>
                               </div>
                             ) : (
                               <div className="flex items-center gap-1">
-                                <span className="text-xs text-muted">No ratings yet</span>
+                                <span className="text-xs text-muted-foreground">No ratings yet</span>
                               </div>
                             )}
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="text-2xl font-bold text-primary">Pkr. {offer.price}</p>
-                          <p className="text-xs text-muted">Total Cost</p>
+                          <p className="text-xs text-muted-foreground">Total Cost</p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 mb-4 p-3 bg-muted/50 rounded-lg">
                         <div>
-                          <p className="text-xs text-muted mb-1">Estimated Time</p>
+                          <p className="text-xs text-muted-foreground mb-1">Estimated Time</p>
                           <p className="font-medium">{offer.estimatedTime}</p>
                         </div>
                         <div>
-                          <p className="text-xs text-muted mb-1">Status</p>
+                          <p className="text-xs text-muted-foreground mb-1">Status</p>
                           <p className={`font-medium ${
                             offer.status === 'accepted' ? 'text-green-600' : 
                             offer.status === 'rejected' ? 'text-red-600' : 
@@ -1428,7 +1428,7 @@ export default function MyRequestsPage({ params }) {
               <p className="text-sm font-medium mb-2">
                 {requestToDelete.request.aiCategory || "Job Request"}
               </p>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 {requestToDelete.request.aiSummary || requestToDelete.request.job}
               </p>
             </div>

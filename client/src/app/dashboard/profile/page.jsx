@@ -13,7 +13,7 @@ import { Star } from "lucide-react";
 import { useSocket } from "@/hooks/useSocket";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+  process.env.NEXT_PUBLIC_API_URL || "/api";
 
 const AREAS = [
   "Islamabad",
@@ -164,7 +164,7 @@ export default function ProfilePage({}) {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${Cookies.get("token")}`,
+          Authorization: `Bearer ${Cookies.get("accessToken")}`,
         },
         body: JSON.stringify(formData),
       });
@@ -229,7 +229,7 @@ export default function ProfilePage({}) {
                     ))}
                   </div>
                   <span className="text-sm font-semibold">{avgRating}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     ({reviews.length} {reviews.length === 1 ? "review" : "reviews"})
                   </span>
                 </div>
@@ -377,17 +377,17 @@ export default function ProfilePage({}) {
                         ))}
                       </div>
                       <span className="text-sm font-medium">{review.rating}/5</span>
-                      <span className="text-xs text-muted">
+                      <span className="text-xs text-muted-foreground">
                         {new Date(review.datetime).toLocaleDateString()}
                       </span>
                     </div>
                     {review.comment && (
-                      <p className="text-sm text-muted mt-2">{review.comment}</p>
+                      <p className="text-sm text-muted-foreground mt-2">{review.comment}</p>
                     )}
                   </div>
                 ))}
                 {reviews.length > 5 && (
-                  <p className="text-xs text-muted text-center pt-2">
+                  <p className="text-xs text-muted-foreground text-center pt-2">
                     Showing 5 of {reviews.length} reviews
                   </p>
                 )}
@@ -401,7 +401,7 @@ export default function ProfilePage({}) {
             <CardTitle className="text-red-700">Danger Zone</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               Permanently delete your account and all associated data
             </p>
             <Button variant="destructive">Delete Account</Button>

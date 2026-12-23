@@ -17,6 +17,7 @@ services:
   - type: web
     name: fixup-ai
     runtime: docker
+    dockerfilePath: ./ai/Dockerfile
     dockerContext: ./ai
     envVars:
       - key: OPENROUTER_API_KEY

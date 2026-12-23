@@ -13,10 +13,10 @@ services:
       - ai
 
   ai:
-    build: ./AI
+    build: ./ai
     container_name: fixup-ai
     env_file:
-      - ./AI/.env
+      - ./ai/.env
     ports:
       - "8000:8000"
     environment:

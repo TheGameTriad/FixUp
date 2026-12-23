@@ -1,22 +1,22 @@
-var mongoose = require('mongoose');
+// Drops the test database before each `npm test` run.
+// Only local databases are allowed, so real data can't be wiped by mistake.
+const mongoose = require('mongoose');
 
-// Variables
-var mongoURI = "mongodb+srv://oscareinagus:3tXWisPEbcijWIB4@cluster0.ynhyrmr.mongodb.net/test";
+const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/serverTestDB';
 
-if (!mongoURI) {
-    console.error('Missing MONGODB_URI for dropping test database.');
+if (!/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(mongoURI)) {
+    console.error('Refusing to drop a database that is not on this machine.');
     process.exit(1);
 }
 
-// Drop database
-mongoose.connect(mongoURI, { useNewUrlParser: true, useUnifiedTopology: true }, function (err) {
-    if (err) {
-        console.error(`Failed to connect to MongoDB with URI: ${mongoURI}`);
-        console.error(err.stack);
-        process.exit(1);
-    }
-    mongoose.connection.db.dropDatabase(function () {
-        console.log(`Dropped database: ${mongoURI}`);
+mongoose
+    .connect(mongoURI, { useNewUrlParser: true, useUnifiedTopology: true })
+    .then(() => mongoose.connection.db.dropDatabase())
+    .then(() => {
+        console.log('Dropped the local test database.');
         process.exit(0);
+    })
+    .catch((err) => {
+        console.error('Failed to drop the test database:', err.message);
+        process.exit(1);
     });
-});
